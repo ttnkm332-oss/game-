@@ -57,15 +57,15 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:m
 #media .memory-card{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:7px 7px 17px;border:1px solid #d5c3a9;background:#fffaf0;border-radius:3px;box-shadow:0 6px 12px #4a302c55;transform-origin:5% 50%;backface-visibility:hidden}
 #media .memory-card.back{pointer-events:none;z-index:1;transform:translate(9px,9px) rotate(4deg)}
 #media .memory-card.back.far{z-index:0;transform:translate(13px,14px) rotate(-5deg)}
-#media .memory-card.back.reveal{z-index:2;animation:memory-back-settle .34s cubic-bezier(.28,.65,.36,1) forwards}
+#media .memory-card.back.reveal{z-index:2;animation:memory-back-settle .20s cubic-bezier(.28,.65,.36,1) forwards}
 @keyframes memory-back-settle{from{transform:translate(9px,9px) rotate(4deg)}to{transform:translate(0,0) rotate(0)}}
 #media .memory-card.top{z-index:3;transform:rotate(0);cursor:pointer}
 #media .memory-card.top.single,#media .memory-card.top.video-card{cursor:default}
 #media .memory-card img,#media .memory-card video{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;background:#f1e7d6;border-radius:1px;user-select:none;-webkit-user-drag:none}
 #media .memory-card.video-preview span{font-size:30px;color:#a63e4d}
 #media .memory-card.top:focus-visible{outline:2px solid #a63e4d;outline-offset:3px}
-#media .memory-card.top.turn-next{transform-origin:16% 10%;animation:memory-page-next .34s cubic-bezier(.28,.65,.36,1) forwards;pointer-events:none}
-#media .memory-card.top.turn-prev{transform-origin:16% 10%;animation:memory-page-prev .34s cubic-bezier(.28,.65,.36,1) forwards;pointer-events:none}
+#media .memory-card.top.turn-next{transform-origin:16% 10%;animation:memory-page-next .20s cubic-bezier(.28,.65,.36,1) forwards;pointer-events:none}
+#media .memory-card.top.turn-prev{transform-origin:16% 10%;animation:memory-page-prev .20s cubic-bezier(.28,.65,.36,1) forwards;pointer-events:none}
 @keyframes memory-page-next{0%{transform:translate(0,0) rotateZ(0) rotateY(0);opacity:1}55%{transform:translate(-5%,-7%) rotateZ(-3deg) rotateY(-28deg);opacity:.88}100%{transform:translate(-17%,-23%) rotateZ(-10deg) rotateY(-64deg);opacity:0}}
 @keyframes memory-page-prev{0%{transform:translate(0,0) rotateZ(0) rotateY(0);opacity:1}55%{transform:translate(-5%,-7%) rotateZ(-3deg) rotateY(-28deg);opacity:.88}100%{transform:translate(-17%,-23%) rotateZ(-10deg) rotateY(-64deg);opacity:0}}
 .memory-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 0}
@@ -189,7 +189,7 @@ function showAlbum(items){
    let done=false;const finish=()=>{if(done)return;done=true;if(!album.isConnected)return;idx=at(idx+direction);busy=false;render();};
    const incoming=stack.children[stack.children.length-2];if(incoming)incoming.classList.add('reveal');
    current.addEventListener('animationend',finish,{once:true});current.classList.add(direction===1?'turn-next':'turn-prev');
-   setTimeout(finish,520);
+   setTimeout(finish,300);
  }
  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);zoom.onclick=()=>{if(!busy&&!items[idx].type.startsWith('video/'))openMemoryViewer(items[idx].src,idx+1,total,zoom);};render();
 }
