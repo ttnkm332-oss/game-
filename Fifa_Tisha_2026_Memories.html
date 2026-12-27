@@ -60,17 +60,17 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:m
 #media .memory-card{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:7px 7px 17px;border:1px solid #d5c3a9;background:#fffaf0;border-radius:3px;box-shadow:0 6px 12px #4a302c55;transform-origin:5% 50%;backface-visibility:hidden}
 #media .memory-card.back{pointer-events:none;z-index:1;transform:translate(9px,9px) rotate(4deg)}
 #media .memory-card.back.far{z-index:0;transform:translate(13px,14px) rotate(-5deg)}
-#media .memory-card.back.reveal{z-index:2;animation:memory-back-settle .20s cubic-bezier(.28,.65,.36,1) forwards}
+#media .memory-card.back.reveal{z-index:2;animation:memory-back-settle .18s cubic-bezier(.22,.65,.34,1) forwards}
 @keyframes memory-back-settle{from{transform:translate(9px,9px) rotate(4deg)}to{transform:translate(0,0) rotate(0)}}
 #media .memory-card.top{z-index:3;transform:rotate(0);cursor:pointer}
 #media .memory-card.top.single,#media .memory-card.top.video-card{cursor:default}
 #media .memory-card img,#media .memory-card video{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;background:#f1e7d6;border-radius:1px;user-select:none;-webkit-user-drag:none}
 #media .memory-card.video-preview span{font-size:30px;color:#a63e4d}
 #media .memory-card.top:focus-visible{outline:2px solid #a63e4d;outline-offset:3px}
-#media .memory-card.top.turn-next{transform-origin:16% 10%;animation:memory-page-next .20s cubic-bezier(.28,.65,.36,1) forwards;pointer-events:none}
-#media .memory-card.top.turn-prev{transform-origin:16% 10%;animation:memory-page-prev .20s cubic-bezier(.28,.65,.36,1) forwards;pointer-events:none}
-@keyframes memory-page-next{0%{transform:translate(0,0) rotateZ(0) rotateY(0);opacity:1}55%{transform:translate(-5%,-7%) rotateZ(-3deg) rotateY(-28deg);opacity:.88}100%{transform:translate(-17%,-23%) rotateZ(-10deg) rotateY(-64deg);opacity:0}}
-@keyframes memory-page-prev{0%{transform:translate(0,0) rotateZ(0) rotateY(0);opacity:1}55%{transform:translate(-5%,-7%) rotateZ(-3deg) rotateY(-28deg);opacity:.88}100%{transform:translate(-17%,-23%) rotateZ(-10deg) rotateY(-64deg);opacity:0}}
+#media .memory-card.top.turn-next{transform-origin:50% 50%;animation:memory-page-next .18s cubic-bezier(.22,.65,.34,1) forwards;pointer-events:none}
+#media .memory-card.top.turn-prev{transform-origin:50% 50%;animation:memory-page-prev .18s cubic-bezier(.22,.65,.34,1) forwards;pointer-events:none}
+@keyframes memory-page-next{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(-9px,-12px) rotate(-2deg);opacity:0}}
+@keyframes memory-page-prev{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(-9px,-12px) rotate(-2deg);opacity:0}}
 .memory-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 0}
 #media .memory-controls button{width:37px;height:34px;padding:0;border-radius:3px;font-size:20px;line-height:1;background:#ffca49}
 .memory-count{font-size:13px;font-weight:bold;color:#70402a;font-variant-numeric:tabular-nums}
@@ -251,20 +251,20 @@ function showAlbum(items){
  controls.append(prev,count,next,zoom);album.append(controls,hint);$('media').append(album);
  let idx=0,busy=false,activeCard=null;const total=items.length;
  const at=i=>(i+total)%total;
- function card(item,offset,position){
+ function card(item,offset,position,reuseMedia=null){
    const video=item.type.startsWith('video/'),top=offset===0;
    const el=document.createElement(top&&!video&&total>1?'button':'div');
    el.className='memory-card '+(top?'top'+(total===1?' single':'')+(video?' video-card':''):'back'+(offset===2?' far':'')+(video?' video-preview':''));
    if(!top)el.setAttribute('aria-hidden','true');
    if(video&&!top){const play=document.createElement('span');play.textContent='▶';el.append(play);}
-   else {const media=document.createElement(video?'video':'img');media.src=item.src;if(video){media.controls=true;media.playsInline=true;media.preload='metadata';}else{media.alt=top?'Наше воспоминание '+(position+1):'';media.draggable=false;}el.append(media);}
+   else {const media=reuseMedia||document.createElement(video?'video':'img');if(!reuseMedia)media.src=item.src;if(video){media.controls=true;media.playsInline=true;media.preload='metadata';}else{media.alt=top?'Наше воспоминание '+(position+1):'';media.draggable=false;}el.append(media);}
    if(top&&!video&&total>1){el.type='button';el.setAttribute('aria-label','Перелистнуть фото');el.onclick=()=>turn(1);}
    return el;
  }
- function render(direction=1){
+ function render(direction=1,reuseMedia=null){
    stack.replaceChildren();
    for(let depth=Math.min(2,total-1);depth>=1;depth--){const position=at(idx+depth*direction);stack.append(card(items[position],depth,position));}
-   activeCard=card(items[idx],0,idx);stack.append(activeCard);
+   activeCard=card(items[idx],0,idx,reuseMedia);stack.append(activeCard);
    count.textContent=(idx+1)+' / '+total;
    prev.hidden=next.hidden=total<2;prev.disabled=next.disabled=zoom.disabled=busy;zoom.hidden=items[idx].type.startsWith('video/');
    hint.textContent=total<2?'':(items[idx].type.startsWith('video/')?'Листай стрелками':'Нажми на фото, чтобы перелистнуть');
@@ -275,10 +275,10 @@ function showAlbum(items){
    if(direction===-1)render(direction);
    prev.disabled=next.disabled=zoom.disabled=true;
    let current=activeCard;let video=current.querySelector('video');if(video)video.pause();
-   let done=false;const finish=()=>{if(done)return;done=true;if(!album.isConnected)return;idx=at(idx+direction);busy=false;render();};
+   let done=false;const finish=()=>{if(done)return;done=true;if(!album.isConnected)return;const ready=incoming?.querySelector('img')||null;idx=at(idx+direction);busy=false;render(1,ready);};
    const incoming=stack.children[stack.children.length-2];if(incoming)incoming.classList.add('reveal');
    current.addEventListener('animationend',finish,{once:true});current.classList.add(direction===1?'turn-next':'turn-prev');
-   setTimeout(finish,300);
+   setTimeout(finish,260);
  }
  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);zoom.onclick=()=>{if(!busy&&!items[idx].type.startsWith('video/'))openMemoryViewer(items[idx].src,idx+1,total,zoom);};render();
 }
